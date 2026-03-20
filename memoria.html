@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jogo da Memória — mãos que comemoram</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(135, 206, 235, 0.45), rgba(240, 248, 255, 0.7)),
+        radial-gradient(circle at top left, rgba(255,255,255,0.65), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(173,216,230,0.45), transparent 35%),
+        #dfeffd;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 2rem;
+    }
+
+    .glass-soft {
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .btn-azul {
+      background: rgba(37, 99, 235, 0.85);
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .btn-azul:hover {
+      background: rgba(29, 78, 216, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .btn-ciano {
+      background: rgba(14, 165, 233, 0.85);
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .btn-ciano:hover {
+      background: rgba(2, 132, 199, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .board {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      transform-style: preserve-3d;
+      transition: transform 0.45s ease;
+      position: relative;
+      width: 100%;
+      height: 9rem;
+      border-radius: 1.4rem;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    .flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-front,
+    .card-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .card-front {
+      background: rgba(135, 206, 235, 0.95);
+      color: white;
+      font-size: 1.8rem;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: 0 10px 24px rgba(135, 206, 235, 0.28);
+      z-index: 2;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: rgba(255,255,255,0.9);
+      color: #1f2937;
+      border: 1px solid rgba(255,255,255,0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      flex-direction: column;
+      z-index: 1;
+    }
+
+    .titulo-topo {
+      text-shadow: 0 2px 10px rgba(255,255,255,0.35);
+    }
+
+    .etiqueta {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .label-data { color: #0284c7; }
+    .label-comemoracao { color: #059669; }
+
+    .icone-video {
+      margin-top: 0.55rem;
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .modal {
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-card {
+      background: rgba(255,255,255,0.34);
+      border: 1px solid rgba(255,255,255,0.4);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+      border-radius: 2rem;
+    }
+
+    .video-player {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      border-radius: 1.35rem;
+      overflow: hidden;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.2);
+      background: rgba(255,255,255,0.28);
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        height: 7.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6 flex flex-col items-center">
+
+  <header class="w-full max-w-6xl flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+    <h1 class="titulo-topo text-3xl md:text-4xl font-extrabold text-gray-700 text-center md:text-left">
+      🧠 Jogo da Memória — mãos que comemoram
+    </h1>
+
+    <nav class="flex items-center gap-3">
+      <a href="index.html" class="btn-azul text-white px-5 py-3 rounded-xl font-semibold">
+        ⬅️ Voltar
+      </a>
+      <button id="btn-restart" class="btn-ciano text-white px-5 py-3 rounded-xl font-semibold">
+        🔄 Reiniciar
+      </button>
+    </nav>
+  </header>
+
+  <section class="glass-card w-full max-w-6xl p-5 md:p-8">
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-4 mb-6">
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+        <div class="glass-soft px-4 py-3 rounded-2xl text-gray-700 font-medium">
+          ⏱️ Tempo: <span id="tempo" class="font-bold">00:00</span>
+        </div>
+        <div class="glass-soft px-4 py-3 rounded-2xl text-gray-700 font-medium">
+          🫱🏽‍🫲🏾 Jogadas: <span id="jogadas" class="font-bold">0</span>
+        </div>
+        <div class="glass-soft px-4 py-3 rounded-2xl text-gray-700 font-medium">
+          ✅ Pares: <span id="pares" class="font-bold">0</span>
+        </div>
+      </div>
+
+      <div class="glass-soft px-4 py-3 rounded-2xl text-sm md:text-base text-gray-700 text-center lg:text-right">
+        Encontre o par correto: <strong>Data</strong> ↔ <strong>Comemoração</strong>
+      </div>
+    </div>
+
+    <div id="board" class="board grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5"></div>
+
+    <div id="fim" class="mt-8 hidden text-center">
+      <div class="glass-soft max-w-2xl mx-auto rounded-3xl p-6">
+        <h2 class="text-2xl md:text-3xl font-extrabold text-gray-800">Parabéns! 🎉</h2>
+        <p class="text-gray-700 mt-2 text-lg">
+          Você concluiu com <span id="fim-jogadas" class="font-bold">0</span> jogadas em
+          <span id="fim-tempo" class="font-bold">00:00</span>.
+        </p>
+        <button id="btn-restart-2" class="btn-ciano text-white px-5 py-3 rounded-xl font-semibold mt-5">
+          Jogar novamente
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal" class="modal fixed inset-0 bg-black/45 flex items-center justify-center p-4 invisible opacity-0">
+    <div id="modal-content" class="modal-card p-6 md:p-8 max-w-5xl w-full text-center relative transform scale-95 transition-transform duration-300">
+      <button id="btn-fechar-modal" class="absolute top-4 right-4 text-slate-600 hover:text-slate-800 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="video-player mb-5">
+        <video id="modal-video" class="w-full" controls playsinline muted>
+          Seu navegador não suporta vídeo HTML5.
+        </video>
+      </div>
+
+      <p id="modal-descricao" class="text-gray-800 text-lg leading-relaxed max-w-3xl mx-auto"></p>
+    </div>
+  </div>
+
+  <script>
+    const pares = [
+      {
+        data: "24 de abril",
+        titulo: "Dia Nacional da Libras",
+        videoData: "videos/24abril.mp4",
+        videoTitulo: "videos/dia-nac-ling-sin.mp4",
+        descricaoTitulo: "Dia Nacional da Língua Brasileira de Sinais (Libras)."
+      },
+      {
+        data: "26 de setembro",
+        titulo: "Dia Nacional do Surdo",
+        videoData: "videos/26setembro.mp4",
+        videoTitulo: "videos/dia-nac-surdo.mp4",
+        descricaoTitulo: "Dia Nacional do Surdo."
+      },
+      {
+        data: "30 de setembro",
+        titulo: "Dia Internacional do Tradutor e Intérprete",
+        videoData: "videos/30setembro.mp4",
+        videoTitulo: "videos/dia-mund-trad-interp.mp4",
+        descricaoTitulo: "Dia Internacional do Tradutor e Intérprete."
+      },
+      {
+        data: "03 de agosto",
+        titulo: "Dia da Lei de Educação Bilíngue de Surdos",
+        videoData: "videos/3agosto.mp4",
+        videoTitulo: "videos/dia-lei-educ-bi.mp4",
+        descricaoTitulo: "Dia da Lei de Educação Bilíngue de Surdos."
+      },
+      {
+        data: "05 de dezembro",
+        titulo: "Dia Nacional da Acessibilidade",
+        videoData: "videos/5dezembro.mp4",
+        videoTitulo: "videos/dia-nac-acessib.mp4",
+        descricaoTitulo: "Dia Nacional da Acessibilidade."
+      },
+      {
+        data: "09 de julho",
+        titulo: "Dia da Criação da Bandeira da Comunidade Surda",
+        videoData: "videos/9julho.mp4",
+        videoTitulo: "videos/dia-band-surdo.mp4",
+        descricaoTitulo: "Dia da Criação da Bandeira da Comunidade Surda."
+      },
+      {
+        data: "10 de dezembro",
+        titulo: "Dia Internacional dos Direitos Humanos",
+        videoData: "videos/10dezembro.mp4",
+        videoTitulo: "videos/dia-mund-dir-humano.mp4",
+        descricaoTitulo: "Dia Internacional dos Direitos Humanos."
+      },
+      {
+        data: "12 de novembro",
+        titulo: "Dia Nacional da Pessoa com Surdocegueira",
+        videoData: "videos/12novembro.mp4",
+        videoTitulo: "videos/dia-nac-surdo-ceg.mp4",
+        descricaoTitulo: "Dia Nacional da Pessoa com Surdocegueira."
+      }
+    ];
+
+    function gerarCartas() {
+      const cartas = pares.flatMap((p, idx) => ([
+        {
+          id: `d-${idx}`,
+          key: `k-${idx}`,
+          tipo: 'data',
+          texto: p.data,
+          video: p.videoData,
+          descricao: p.data
+        },
+        {
+          id: `t-${idx}`,
+          key: `k-${idx}`,
+          tipo: 'titulo',
+          texto: p.titulo,
+          video: p.videoTitulo,
+          descricao: p.descricaoTitulo
+        }
+      ]));
+      return embaralhar(cartas);
+    }
+
+    function embaralhar(array) {
+      const a = array.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let cartas = [];
+    let viradas = [];
+    let bloqueado = false;
+    let paresFeitos = 0;
+    let jogadas = 0;
+    let timerInterval = null;
+    let segundos = 0;
+
+    const elBoard = document.getElementById('board');
+    const elJogadas = document.getElementById('jogadas');
+    const elPares = document.getElementById('pares');
+    const elTempo = document.getElementById('tempo');
+    const elFim = document.getElementById('fim');
+    const elFimJogadas = document.getElementById('fim-jogadas');
+    const elFimTempo = document.getElementById('fim-tempo');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnRestart2 = document.getElementById('btn-restart-2');
+
+    const modal = document.getElementById('modal');
+    const modalContent = document.getElementById('modal-content');
+    const modalVideo = document.getElementById('modal-video');
+    const modalDescricao = document.getElementById('modal-descricao');
+    const btnFecharModal = document.getElementById('btn-fechar-modal');
+
+    function render() {
+      elBoard.innerHTML = '';
+
+      cartas.forEach((carta, idx) => {
+        const isVirada = viradas.includes(idx) || carta.ok;
+
+        const card = document.createElement('button');
+        card.className = `card focus:outline-none focus:ring-2 focus:ring-sky-400 ${isVirada ? 'flipped' : ''}`;
+        card.setAttribute('aria-label', isVirada ? carta.texto : 'Carta virada');
+        card.addEventListener('click', () => clicar(idx));
+
+        const frente = document.createElement('div');
+        frente.className = 'card-front';
+        frente.innerHTML = '🔒';
+
+        const verso = document.createElement('div');
+        verso.className = 'card-back';
+        verso.innerHTML = `
+          <div class="flex flex-col items-center justify-center">
+            <span class="etiqueta ${carta.tipo === 'data' ? 'label-data' : 'label-comemoracao'}">
+              ${carta.tipo === 'data' ? 'Data' : 'Comemoração'}
+            </span>
+            <span class="text-sm md:text-base font-semibold leading-snug">${carta.texto}</span>
+            <span class="icone-video">🎬</span>
+          </div>
+        `;
+
+        card.appendChild(frente);
+        card.appendChild(verso);
+        elBoard.appendChild(card);
+      });
+    }
+
+    function clicar(idx) {
+      if (bloqueado) return;
+      if (viradas.includes(idx)) return;
+      if (cartas[idx].ok) return;
+
+      viradas.push(idx);
+      render();
+
+      const cartaAtual = cartas[idx];
+      abrirModal(cartaAtual.video, cartaAtual.descricao);
+
+      if (viradas.length === 2) {
+        bloqueado = true;
+        jogadas++;
+        elJogadas.textContent = jogadas;
+
+        const [i1, i2] = viradas;
+        const c1 = cartas[i1];
+        const c2 = cartas[i2];
+        const combinou = c1.key === c2.key && c1.tipo !== c2.tipo;
+
+        setTimeout(() => {
+          if (combinou) {
+            cartas[i1].ok = true;
+            cartas[i2].ok = true;
+            paresFeitos++;
+            elPares.textContent = paresFeitos;
+            flashMatch([i1, i2]);
+            if (paresFeitos === pares.length) fimDeJogo();
+          }
+          viradas = [];
+          bloqueado = false;
+          render();
+        }, 650);
+      }
+    }
+
+    function flashMatch(indexes) {
+      indexes.forEach(i => {
+        const card = elBoard.children[i];
+        card.classList.add('ring-4', 'ring-emerald-400');
+        setTimeout(() => {
+          card.classList.remove('ring-4', 'ring-emerald-400');
+        }, 500);
+      });
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      segundos = 0;
+      timerInterval = setInterval(() => {
+        segundos++;
+        elTempo.textContent = formatTime(segundos);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function iniciar() {
+      cartas = gerarCartas();
+      viradas = [];
+      bloqueado = false;
+      paresFeitos = 0;
+      jogadas = 0;
+      elJogadas.textContent = '0';
+      elPares.textContent = '0';
+      elTempo.textContent = '00:00';
+      elFim.classList.add('hidden');
+      render();
+      startTimer();
+    }
+
+    function fimDeJogo() {
+      stopTimer();
+      elFimJogadas.textContent = jogadas;
+      elFimTempo.textContent = formatTime(segundos);
+      elFim.classList.remove('hidden');
+      elFim.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function abrirModal(videoSrc, descricao) {
+      modalVideo.pause();
+      modalVideo.src = `${videoSrc}?t=${new Date().getTime()}`;
+      modalVideo.load();
+      modalDescricao.textContent = descricao;
+      modal.classList.remove('invisible', 'opacity-0');
+      modalContent.classList.add('scale-100');
+      modalVideo.play().catch((erro) => console.log('Falha ao reproduzir vídeo:', erro));
+    }
+
+    function fecharModal() {
+      modal.classList.add('invisible', 'opacity-0');
+      modalContent.classList.remove('scale-100');
+      modalVideo.pause();
+      modalVideo.currentTime = 0;
+      modalVideo.removeAttribute('src');
+      modalVideo.load();
+    }
+
+    document.addEventListener('DOMContentLoaded', iniciar);
+    btnRestart.addEventListener('click', iniciar);
+    if (btnRestart2) btnRestart2.addEventListener('click', iniciar);
+    btnFecharModal.addEventListener('click', fecharModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) fecharModal();
+    });
+  </script>
+</body>
+</html>
