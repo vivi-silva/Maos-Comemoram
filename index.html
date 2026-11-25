@@ -1,393 +1,643 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendário Interativo — mãos que comemoram</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Mãos que Comemoram — Início</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
+
+    /* CONFIGURAÇÕES GERAIS */
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
       min-height: 100vh;
-      background:
-        linear-gradient(135deg, rgba(135, 206, 235, 0.45), rgba(240, 248, 255, 0.7)),
-        radial-gradient(circle at top left, rgba(255,255,255,0.65), transparent 35%),
-        radial-gradient(circle at bottom right, rgba(173,216,230,0.45), transparent 35%),
-        #dfeffd;
+      min-height: 100dvh;
+
+      /* IMAGEM DE FUNDO */
+
+      background-color: #F0F8FF;
+      background-image: url('./imagens/fundo.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      display: flex;
+      flex-direction: column;
     }
 
-    .calendario-container {
-      max-width: 1120px;
-      margin: auto;
-      padding: 2.2rem;
-      background: rgba(255, 255, 255, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      border-radius: 2rem;
-      box-shadow: 0 18px 45px rgba(29, 78, 216, 0.12);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+    button,
+    a {
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .titulo-principal {
-      color: #1f3c88;
-      text-shadow: 0 2px 12px rgba(255,255,255,0.45);
+    /* MENU SUPERIOR */
+
+    header {
+      width: 100%;
+      padding: 20px 40px;
+
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+
+      background: transparent;
+    
+
+      border: none;
     }
 
-    .subtitulo {
-      color: #4b5563;
-    }
-
-    .btn-jogo {
-      background: linear-gradient(135deg, rgba(59,130,246,0.95), rgba(14,165,233,0.95));
-      border: 1px solid rgba(255,255,255,0.35);
-      box-shadow: 0 10px 24px rgba(59,130,246,0.22);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: all 0.22s ease;
-    }
-
-    .btn-jogo:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 14px 28px rgba(59,130,246,0.28);
-    }
-
-    .painel-topo {
-      background: rgba(255,255,255,0.22);
-      border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 1.4rem;
-      padding: 1rem 1.2rem;
-      margin-bottom: 1.5rem;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-
-    .btn-nav {
-      background: rgba(255,255,255,0.42);
-      border: 1px solid rgba(255,255,255,0.4);
-      box-shadow: 0 6px 18px rgba(15,23,42,0.08);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: all 0.2s ease;
-    }
-
-    .btn-nav:hover {
-      background: rgba(255,255,255,0.68);
-      transform: scale(1.04);
-    }
-
-    .mes-ano {
+    .marca {
+      font-size: 1.3rem;
+      font-weight: 800;
       color: #1e3a8a;
-      text-transform: capitalize;
-      letter-spacing: 0.02em;
+      text-decoration: none;
     }
 
-    .cabecalho-semana div {
-      background: rgba(255,255,255,0.34);
-      border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 1rem;
-      padding: 0.9rem 0.2rem;
-      font-weight: 800;
-      color: #54606f;
-      box-shadow: 0 4px 12px rgba(15,23,42,0.04);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-
-    .dia-calendario {
-      height: 5rem;
+    nav {
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 1.25rem;
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: #334155;
-      background: rgba(255,255,255,0.24);
-      border: 1px solid rgba(255,255,255,0.3);
-      box-shadow: 0 6px 16px rgba(15,23,42,0.05);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: all 0.2s ease-in-out;
-      user-select: none;
-    }
-
-    .dia-calendario:hover {
-      background: rgba(255,255,255,0.5);
-      transform: translateY(-1px);
-    }
-
-    .dia-especial {
-      background: linear-gradient(135deg, rgba(135,206,235,0.98), rgba(186,230,253,0.95));
-      border: 1px solid rgba(255,255,255,0.5);
-      color: #0f3f5f;
-      cursor: pointer;
-      position: relative;
-      font-weight: 800;
-      box-shadow: 0 10px 22px rgba(135,206,235,0.24);
-    }
-
-    .dia-especial:hover {
-      transform: scale(1.07);
-      background: linear-gradient(135deg, rgba(110,198,233,1), rgba(168,226,250,0.95));
-      box-shadow: 0 14px 26px rgba(110,198,233,0.3);
-    }
-
-    .dia-especial::after {
-      content: '★';
-      position: absolute;
-      bottom: 6px;
-      right: 8px;
-      font-size: 0.72rem;
-      color: #1d4ed8;
-      opacity: 0.9;
-    }
-
-    .legenda {
-      margin-top: 1rem;
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
       flex-wrap: wrap;
-      color: #4b5563;
+      gap: 12px;
+    }
+
+    /* BOTÕES DO MENU */
+
+    .botao-menu {
+      padding: 12px 22px;
+      border-radius: 12px;
+
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+
+      color: #1e3a8a;
       font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+
+      cursor: pointer;
+      transition: all 0.25s ease;
     }
 
-    .legenda-item {
+    .botao-menu:hover {
+      background: #ffffff;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(30, 58, 138, 0.15);
+    }
+
+    /* ÁREA CENTRAL */
+
+    main {
+      flex: 1;
+
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.6rem 0.9rem;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.28);
-      border: 1px solid rgba(255,255,255,0.32);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      justify-content: center;
+      
+      padding: 30px;
+      gap: 45px;
     }
 
-    .legenda-bolinha {
-      width: 14px;
-      height: 14px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, rgba(135,206,235,0.98), rgba(186,230,253,0.95));
-      box-shadow: 0 4px 10px rgba(135,206,235,0.28);
+    .botoes-centrais {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 30px;
+
+    
     }
+    
+
+    /* BOTÕES PRINCIPAIS */
+
+    .botao-principal {
+      width: 270px;
+      min-height: 180px;
+      padding: 25px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+
+      background: rgba(255, 255, 255, 0.78);
+
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 28px;
+
+      color: #1e3a8a;
+      text-decoration: none;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.18);
+
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .botao-principal:hover {
+      transform: translateY(-8px) scale(1.04);
+
+      background: rgba(255, 255, 255, 0.98);
+
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .icone {
+      font-size: 3.5rem;
+      line-height: 1.2;
+    }
+
+    /* JANELAS POP-UP */
 
     .modal {
-      transition: opacity 0.3s ease;
-    }
+      position: fixed;
+      inset: 0;
+      margin: auto;
 
-    .modal-card {
-      background: rgba(255,255,255,0.34);
-      border: 1px solid rgba(255,255,255,0.4);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
-      border-radius: 2rem;
-    }
+      width: min(750px, 92vw);
+      max-height: 85vh;
+      overflow-y: auto;
 
-    .video-player {
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-      border-radius: 1.35rem;
-      overflow: hidden;
-      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.2);
-      background: rgba(255,255,255,0.28);
-    }
+      padding: 35px;
+      border: 1px solid #ffffff;
+      border-radius: 28px;
 
-    .descricao-modal {
+      background: #F0F8FF;
       color: #334155;
-      font-size: 1.08rem;
-      line-height: 1.7;
+
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.3);
     }
+
+    .modal::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-cabecalho {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .modal h2 {
+      color: #1e3a8a;
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .modal h3 {
+      color: #1e3a8a;
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+    }
+
+    .modal p {
+      font-size: 1rem;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    .modal ol {
+      padding-left: 25px;
+      line-height: 1.9;
+    }
+
+    .fechar {
+      flex-shrink: 0;
+
+      width: 42px;
+      height: 42px;
+
+      border: none;
+      border-radius: 50%;
+
+      background: #dbeafe;
+      color: #1e3a8a;
+
+      font-size: 1.7rem;
+      cursor: pointer;
+    }
+
+    .fechar:hover {
+      background: #87CEEB;
+    }
+
+    .bloco-info {
+      padding: 20px;
+      margin-top: 18px;
+
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 18px;
+    }
+
+    /* ACESSIBILIDADE */
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 5px;
+    }
+
+    /* RESPONSIVIDADE */
 
     @media (max-width: 768px) {
-      .calendario-container {
-        padding: 1.3rem;
-        border-radius: 1.5rem;
+
+      header {
+        padding: 18px 12px;
+        justify-content: center;
       }
 
-      .dia-calendario {
-        height: 4rem;
-        font-size: 0.95rem;
-        border-radius: 1rem;
+      .marca {
+        text-align: center;
+        font-size: 1.2rem;
       }
 
-      .cabecalho-semana div {
-        padding: 0.7rem 0.15rem;
+      nav {
+        gap: 8px;
+      }
+
+      .botao-menu {
+        padding: 10px 15px;
         font-size: 0.85rem;
       }
+
+      .botoes-centrais {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .botao-principal {
+        width: min(280px, 85vw);
+        min-height: 140px;
+        font-size: 1.1rem;
+      }
+
+      .icone {
+        font-size: 2.8rem;
+      }
+
+      .modal {
+        padding: 22px;
+      }
+
+      .modal h2 {
+        font-size: 1.4rem;
+      }
+
     }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      * {
+        transition: none !important;
+      }
+
+    }
+    /* RODAPÉ */
+
+footer {
+    width: 100%;
+    padding: 10px 15px;
+    background: rgba(30, 58, 138, 0.85);
+    color: #ffffff;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    backdrop-filter: blur(10px);
+    margin-top: auto;
+}
+
+/* TÍTULO PRINCIPAL DO JOGO */
+
+.titulo-jogo {
+    font-family: 'Berkshire Swash', cursive;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 400;
+    text-align: center;
+    line-height: 1.15;
+    color: #1e3a8a;
+
+    /* Fundo translúcido */
+    background: rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    /* Formato do fundo */
+    padding: 25px 40px;
+    border-radius: 30px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+
+    /* Sombras */
+    box-shadow: 0 8px 30px rgba(30, 58, 138, 0.15);
+    text-shadow: 1px 2px 4px rgba(30, 58, 138, 0.15);
+
+    max-width: 100%;
+    margin-bottom: 10px;
+}
+
+/* AJUSTES PARA CELULARES */
+
+@media (max-width: 768px) {
+
+    header {
+        justify-content: flex-end;
+        padding: 15px;
+    }
+
+    main {
+        gap: 30px;
+        padding: 20px;
+    }
+
+    .titulo-jogo {
+        font-size: clamp(2.5rem, 9vw, 4rem);
+    }
+}
+
   </style>
+
 </head>
-<body class="flex items-center justify-center min-h-screen p-4">
 
-  <div class="calendario-container w-full">
-    <nav class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-      <div class="text-center md:text-left">
-        <h1 class="titulo-principal text-3xl md:text-5xl font-extrabold">Mãos que Comemoram</h1>
-        <p class="subtitulo mt-2 text-base md:text-lg">Um calendário interativo que celebra a Comunidade Surda</p>
-      </div>
+<body>
 
-      <a href="./memoria.html" class="btn-jogo text-white px-6 py-3 rounded-2xl font-bold whitespace-nowrap">
-        🎮 Jogo
+  <!-- MENU SUPERIOR -->
+
+  <header>
+
+
+
+    <nav aria-label="Menu principal">
+
+      <a href="./index.html"
+         class="botao-menu"
+         aria-current="page">
+        Início
       </a>
-    </nav>
 
-    <div class="painel-topo">
-      <div class="flex items-center justify-between gap-4">
-        <button id="btn-anterior" class="btn-nav p-4 rounded-2xl">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-
-        <h2 id="mes-ano" class="mes-ano text-2xl md:text-4xl font-extrabold text-center w-full"></h2>
-
-        <button id="btn-proximo" class="btn-nav p-4 rounded-2xl">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div>
-      <div class="cabecalho-semana grid grid-cols-7 gap-3 text-center mb-3">
-        <div>Dom</div>
-        <div>Seg</div>
-        <div>Ter</div>
-        <div>Qua</div>
-        <div>Qui</div>
-        <div>Sex</div>
-        <div>Sáb</div>
-      </div>
-
-      <div id="dias-calendario" class="grid grid-cols-7 gap-3"></div>
-
-      <div class="legenda">
-        <div class="legenda-item">
-          <span class="legenda-bolinha"></span>
-          <span>Data comemorativa interativa</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal" class="modal fixed inset-0 bg-black/45 flex items-center justify-center p-4 invisible opacity-0">
-    <div id="modal-content" class="modal-card p-6 md:p-8 max-w-5xl w-full text-center relative transform scale-95 transition-transform duration-300">
-      <button id="btn-fechar-modal" class="absolute top-4 right-4 text-slate-600 hover:text-slate-800 transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+      <button class="botao-menu"
+              data-modal="modal-sobre">
+        Sobre nós
       </button>
 
-      <div class="video-player mb-5">
-        <video id="modal-video" class="w-full" controls playsinline muted>
-          Seu navegador não suporta vídeo HTML5.
-        </video>
-      </div>
+      <button class="botao-menu"
+              data-modal="modal-instrucoes">
+        Instruções
+      </button>
 
-      <p id="modal-descricao" class="descricao-modal max-w-3xl mx-auto"></p>
+    </nav>
+
+  </header>
+
+  <!-- BOTÕES CENTRALIZADOS -->
+
+  <main>
+
+    <h1 class="titulo-jogo">
+        Mãos que<br>
+        Comemoram
+    </h1>
+    <div class="botoes-centrais">
+
+      <a href="./calendario.html"
+         class="botao-principal">
+
+        <span class="icone" aria-hidden="true">
+          📅
+        </span>
+
+        <span>
+          Explorar calendário
+        </span>
+
+      </a>
+
+      <a href="./memoria.html"
+         class="botao-principal">
+
+        <span class="icone" aria-hidden="true">
+          🎮
+        </span>
+
+        <span>
+          Jogo da memória
+        </span>
+
+      </a>
+
     </div>
-  </div>
+
+  </main>
+  <footer>
+    © UFPR LETRAS-LIBRAS 2025
+</footer>
+
+  <!-- POP-UP SOBRE NÓS -->
+
+  <dialog id="modal-sobre"
+          class="modal"
+          aria-labelledby="titulo-sobre">
+
+    <div class="modal-cabecalho">
+
+      <h2 id="titulo-sobre">
+        Sobre nós
+      </h2>
+
+      <button class="fechar"
+              data-fechar
+              aria-label="Fechar apresentação">
+        ×
+      </button>
+
+    </div>
+
+    <p>
+      O <strong>Mãos que Comemoram</strong> é um recurso
+      educativo digital voltado à aprendizagem da Língua
+      Brasileira de Sinais (Libras) e à valorização da
+      cultura, da história e da identidade surda.
+    </p>
+
+    <p>
+      A proposta é possibilitar que crianças, adolescentes
+      e adultos, surdos e ouvintes, conheçam datas
+      significativas para a Comunidade Surda por meio de
+      vídeos em Libras e atividades gamificadas.
+    </p>
+
+    <p>
+      O projeto reúne um calendário interativo e um jogo
+      da memória, articulando tecnologia, ludicidade
+      e aprendizagem.
+    </p>
+
+    <div class="bloco-info">
+
+      <h3>Equipe desenvolvedora</h3>
+
+      <p>
+        Profº Dr. Lucas Romário,
+        Andrey Puppi,
+        Bruna Bianchi,
+        Silene Farfus,
+        Viviane Silva
+      </p>
+
+      <p>
+        UFPR LETRAS-LIBRAS
+      </p>
+
+    </div>
+
+  </dialog>
+
+  <!-- POP-UP INSTRUÇÕES -->
+
+  <dialog id="modal-instrucoes"
+          class="modal"
+          aria-labelledby="titulo-instrucoes">
+
+    <div class="modal-cabecalho">
+
+      <h2 id="titulo-instrucoes">
+        Instruções
+      </h2>
+
+      <button class="fechar"
+              data-fechar
+              aria-label="Fechar instruções">
+        ×
+      </button>
+
+    </div>
+
+    <div class="bloco-info">
+
+      <h3>📅 Calendário interativo</h3>
+
+      <ol>
+        <li>Clique em Explorar calendário.</li>
+        <li>Utilize as setas para navegar entre os meses.</li>
+        <li>Observe as datas destacadas em azul.</li>
+        <li>Clique em uma data comemorativa.</li>
+        <li>Assista ao vídeo em Libras.</li>
+      </ol>
+
+    </div>
+
+    <div class="bloco-info">
+
+      <h3>🎮 Jogo da memória</h3>
+
+      <ol>
+        <li>Acesse o jogo da memória.</li>
+        <li>Clique em uma carta para revelar seu conteúdo.</li>
+        <li>Assista ao vídeo em Libras.</li>
+        <li>Feche o vídeo para continuar.</li>
+        <li>Escolha outra carta para formar um par.</li>
+        <li>Associe a data à comemoração correspondente.</li>
+        <li>Encontre todos os pares para concluir o jogo.</li>
+      </ol>
+
+    </div>
+
+    <div class="bloco-info">
+
+      <strong>💡 Dica:</strong>
+
+      Explore primeiro o calendário para conhecer as
+      datas comemorativas. Depois, teste seus
+      conhecimentos no jogo da memória!
+
+    </div>
+
+  </dialog>
+
+  <!-- JAVASCRIPT -->
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const elMesAno = document.getElementById('mes-ano');
-      const elDiasCalendario = document.getElementById('dias-calendario');
-      const btnAnterior = document.getElementById('btn-anterior');
-      const btnProximo = document.getElementById('btn-proximo');
-      const modal = document.getElementById('modal');
-      const modalContent = document.getElementById('modal-content');
-      const modalVideo = document.getElementById('modal-video');
-      const modalDescricao = document.getElementById('modal-descricao');
-      const btnFecharModal = document.getElementById('btn-fechar-modal');
 
-      let dataAtual = new Date();
+    // Abrir janelas pop-up
 
-      const datasComemorativas = {
-        '04-24': { video: 'videos/dia-nac-ling-sin.mp4', descricao: '24 de Abril - Dia Nacional da Língua Brasileira de Sinais (Libras).' },
-        '09-26': { video: 'videos/dia-nac-surdo.mp4', descricao: '26 de Setembro - Dia Nacional do Surdo.' },
-        '09-30': { video: 'videos/dia-mund-trad-interp.mp4', descricao: '30 de Setembro - Dia Internacional do Tradutor e Intérprete.' },
-        '08-03': { video: 'videos/dia-lei-educ-bi.mp4', descricao: '03 de Agosto - Dia da Lei de Educação Bilíngue de Surdos.' },
-        '12-05': { video: 'videos/dia-nac-acessib.mp4', descricao: '05 de Dezembro - Dia Nacional da Acessibilidade.' },
-        '07-09': { video: 'videos/dia-band-surdo.mp4', descricao: '09 de Julho - Dia da Criação da Bandeira da Comunidade Surda.' },
-        '12-10': { video: 'videos/dia-mund-dir-humano.mp4', descricao: '10 de Dezembro - Dia Internacional dos Direitos Humanos.' },
-        '11-12': { video: 'videos/dia-nac-surdo-ceg.mp4', descricao: '12 de Novembro - Dia Nacional da Pessoa com Surdocegueira.' },
-        '09-23': { video: 'videos/dia-mund-ling-sin.mp4', descricao: '23 de Setembro - Dia Internacional da Língua de Sinais.' }
-      };
+    document.querySelectorAll('[data-modal]').forEach(botao => {
 
-      function renderizarCalendario() {
-        dataAtual.setDate(1);
-        const mes = dataAtual.getMonth();
-        const ano = dataAtual.getFullYear();
-        const primeiroDiaSemana = dataAtual.getDay();
-        const ultimoDiaMes = new Date(ano, mes + 1, 0).getDate();
+      botao.addEventListener('click', () => {
 
-        elMesAno.textContent = `${dataAtual.toLocaleString('pt-BR', { month: 'long' })} de ${ano}`;
-        elDiasCalendario.innerHTML = '';
+        const modal = document.getElementById(
+          botao.dataset.modal
+        );
 
-        for (let i = 0; i < primeiroDiaSemana; i++) {
-          const vazio = document.createElement('div');
-          vazio.className = 'dia-calendario opacity-0 pointer-events-none';
-          elDiasCalendario.appendChild(vazio);
+        if (modal && !modal.open) {
+          modal.showModal();
         }
 
-        for (let i = 1; i <= ultimoDiaMes; i++) {
-          const diaDiv = document.createElement('div');
-          diaDiv.className = 'dia-calendario';
-          diaDiv.textContent = i;
-
-          const chaveData = `${String(mes + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-
-          if (datasComemorativas[chaveData]) {
-            diaDiv.classList.add('dia-especial');
-            const info = datasComemorativas[chaveData];
-            diaDiv.addEventListener('click', () => abrirModal(info.video, info.descricao));
-          }
-
-          elDiasCalendario.appendChild(diaDiv);
-        }
-      }
-
-      function abrirModal(videoSrc, descricao) {
-        modalVideo.pause();
-        modalVideo.src = `${videoSrc}?t=${new Date().getTime()}`;
-        modalVideo.load();
-        modalDescricao.textContent = descricao;
-        modal.classList.remove('invisible', 'opacity-0');
-        modalContent.classList.add('scale-100');
-        modalVideo.play().catch((erro) => console.log('Falha ao reproduzir vídeo:', erro));
-      }
-
-      function fecharModal() {
-        modal.classList.add('invisible', 'opacity-0');
-        modalContent.classList.remove('scale-100');
-        modalVideo.pause();
-        modalVideo.currentTime = 0;
-        modalVideo.removeAttribute('src');
-        modalVideo.load();
-      }
-
-      btnAnterior.addEventListener('click', () => {
-        dataAtual.setMonth(dataAtual.getMonth() - 1);
-        renderizarCalendario();
       });
 
-      btnProximo.addEventListener('click', () => {
-        dataAtual.setMonth(dataAtual.getMonth() + 1);
-        renderizarCalendario();
-      });
-
-      btnFecharModal.addEventListener('click', fecharModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) fecharModal();
-      });
-
-      renderizarCalendario();
     });
+
+    // Fechar janelas pop-up
+
+    document.querySelectorAll('[data-fechar]').forEach(botao => {
+
+      botao.addEventListener('click', () => {
+
+        botao.closest('dialog').close();
+
+      });
+
+    });
+
+    // Fechar ao clicar fora da janela
+
+    document.querySelectorAll('dialog').forEach(modal => {
+
+      modal.addEventListener('click', evento => {
+
+        const area = modal.getBoundingClientRect();
+
+        const clicouFora =
+          evento.clientX < area.left ||
+          evento.clientX > area.right ||
+          evento.clientY < area.top ||
+          evento.clientY > area.bottom;
+
+        if (evento.target === modal && clicouFora) {
+          modal.close();
+        }
+
+      });
+
+    });
+
   </script>
+
 </body>
+
 </html>

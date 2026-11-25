@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendário Interativo — mãos que comemoram</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(135, 206, 235, 0.45), rgba(240, 248, 255, 0.7)),
+        radial-gradient(circle at top left, rgba(255,255,255,0.65), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(173,216,230,0.45), transparent 35%),
+        #dfeffd;
+    }
+
+    .calendario-container {
+      max-width: 1120px;
+      margin: auto;
+      padding: 2.2rem;
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 2rem;
+      box-shadow: 0 18px 45px rgba(29, 78, 216, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .titulo-principal {
+      color: #1f3c88;
+      text-shadow: 0 2px 12px rgba(255,255,255,0.45);
+    }
+
+    .subtitulo {
+      color: #4b5563;
+    }
+
+    .btn-jogo {
+      background: linear-gradient(135deg, rgba(59,130,246,0.95), rgba(14,165,233,0.95));
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: 0 10px 24px rgba(59,130,246,0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.22s ease;
+    }
+
+    .btn-jogo:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 28px rgba(59,130,246,0.28);
+    }
+
+    .painel-topo {
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 1.4rem;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .btn-nav {
+      background: rgba(255,255,255,0.42);
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .btn-nav:hover {
+      background: rgba(255,255,255,0.68);
+      transform: scale(1.04);
+    }
+
+    .mes-ano {
+      color: #1e3a8a;
+      text-transform: capitalize;
+      letter-spacing: 0.02em;
+    }
+
+    .cabecalho-semana div {
+      background: rgba(255,255,255,0.34);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 1rem;
+      padding: 0.9rem 0.2rem;
+      font-weight: 800;
+      color: #54606f;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .dia-calendario {
+      height: 5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1.25rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #334155;
+      background: rgba(255,255,255,0.24);
+      border: 1px solid rgba(255,255,255,0.3);
+      box-shadow: 0 6px 16px rgba(15,23,42,0.05);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.2s ease-in-out;
+      user-select: none;
+    }
+
+    .dia-calendario:hover {
+      background: rgba(255,255,255,0.5);
+      transform: translateY(-1px);
+    }
+
+    .dia-especial {
+      background: linear-gradient(135deg, rgba(135,206,235,0.98), rgba(186,230,253,0.95));
+      border: 1px solid rgba(255,255,255,0.5);
+      color: #0f3f5f;
+      cursor: pointer;
+      position: relative;
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(135,206,235,0.24);
+    }
+
+    .dia-especial:hover {
+      transform: scale(1.07);
+      background: linear-gradient(135deg, rgba(110,198,233,1), rgba(168,226,250,0.95));
+      box-shadow: 0 14px 26px rgba(110,198,233,0.3);
+    }
+
+    .dia-especial::after {
+      content: '★';
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      font-size: 0.72rem;
+      color: #1d4ed8;
+      opacity: 0.9;
+    }
+
+    .legenda {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+
+    .legenda-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.28);
+      border: 1px solid rgba(255,255,255,0.32);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .legenda-bolinha {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(135,206,235,0.98), rgba(186,230,253,0.95));
+      box-shadow: 0 4px 10px rgba(135,206,235,0.28);
+    }
+
+    .modal {
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-card {
+      background: rgba(255,255,255,0.34);
+      border: 1px solid rgba(255,255,255,0.4);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+      border-radius: 2rem;
+    }
+
+    .video-player {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      border-radius: 1.35rem;
+      overflow: hidden;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.2);
+      background: rgba(255,255,255,0.28);
+    }
+
+    .descricao-modal {
+      color: #334155;
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 768px) {
+      .calendario-container {
+        padding: 1.3rem;
+        border-radius: 1.5rem;
+      }
+
+      .dia-calendario {
+        height: 4rem;
+        font-size: 0.95rem;
+        border-radius: 1rem;
+      }
+
+      .cabecalho-semana div {
+        padding: 0.7rem 0.15rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+  <div class="calendario-container w-full">
+    <nav class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+      <div class="text-center md:text-left">
+        <h1 class="titulo-principal text-3xl md:text-5xl font-extrabold">Mãos que Comemoram</h1>
+        <p class="subtitulo mt-2 text-base md:text-lg">Um calendário interativo que celebra a Comunidade Surda</p>
+      </div>
+
+      <a href="./memoria.html" class="btn-jogo text-white px-6 py-3 rounded-2xl font-bold whitespace-nowrap">
+        🎮 Jogo
+      </a>
+    </nav>
+
+    <div class="painel-topo">
+      <div class="flex items-center justify-between gap-4">
+        <button id="btn-anterior" class="btn-nav p-4 rounded-2xl">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <h2 id="mes-ano" class="mes-ano text-2xl md:text-4xl font-extrabold text-center w-full"></h2>
+
+        <button id="btn-proximo" class="btn-nav p-4 rounded-2xl">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="cabecalho-semana grid grid-cols-7 gap-3 text-center mb-3">
+        <div>Dom</div>
+        <div>Seg</div>
+        <div>Ter</div>
+        <div>Qua</div>
+        <div>Qui</div>
+        <div>Sex</div>
+        <div>Sáb</div>
+      </div>
+
+      <div id="dias-calendario" class="grid grid-cols-7 gap-3"></div>
+
+      <div class="legenda">
+        <div class="legenda-item">
+          <span class="legenda-bolinha"></span>
+          <span>Data comemorativa interativa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal fixed inset-0 bg-black/45 flex items-center justify-center p-4 invisible opacity-0">
+    <div id="modal-content" class="modal-card p-6 md:p-8 max-w-5xl w-full text-center relative transform scale-95 transition-transform duration-300">
+      <button id="btn-fechar-modal" class="absolute top-4 right-4 text-slate-600 hover:text-slate-800 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="video-player mb-5">
+        <video id="modal-video" class="w-full" controls playsinline muted>
+          Seu navegador não suporta vídeo HTML5.
+        </video>
+      </div>
+
+      <p id="modal-descricao" class="descricao-modal max-w-3xl mx-auto"></p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const elMesAno = document.getElementById('mes-ano');
+      const elDiasCalendario = document.getElementById('dias-calendario');
+      const btnAnterior = document.getElementById('btn-anterior');
+      const btnProximo = document.getElementById('btn-proximo');
+      const modal = document.getElementById('modal');
+      const modalContent = document.getElementById('modal-content');
+      const modalVideo = document.getElementById('modal-video');
+      const modalDescricao = document.getElementById('modal-descricao');
+      const btnFecharModal = document.getElementById('btn-fechar-modal');
+
+      let dataAtual = new Date();
+
+      const datasComemorativas = {
+        '04-24': { video: 'videos/dia-nac-ling-sin.mp4', descricao: '24 de Abril - Dia Nacional da Língua Brasileira de Sinais (Libras).' },
+        '09-26': { video: 'videos/dia-nac-surdo.mp4', descricao: '26 de Setembro - Dia Nacional do Surdo.' },
+        '09-30': { video: 'videos/dia-mund-trad-interp.mp4', descricao: '30 de Setembro - Dia Internacional do Tradutor e Intérprete.' },
+        '08-03': { video: 'videos/dia-lei-educ-bi.mp4', descricao: '03 de Agosto - Dia da Lei de Educação Bilíngue de Surdos.' },
+        '12-05': { video: 'videos/dia-nac-acessib.mp4', descricao: '05 de Dezembro - Dia Nacional da Acessibilidade.' },
+        '07-09': { video: 'videos/dia-band-surdo.mp4', descricao: '09 de Julho - Dia da Criação da Bandeira da Comunidade Surda.' },
+        '12-10': { video: 'videos/dia-mund-dir-humano.mp4', descricao: '10 de Dezembro - Dia Internacional dos Direitos Humanos.' },
+        '11-12': { video: 'videos/dia-nac-surdo-ceg.mp4', descricao: '12 de Novembro - Dia Nacional da Pessoa com Surdocegueira.' },
+        '09-23': { video: 'videos/dia-mund-ling-sin.mp4', descricao: '23 de Setembro - Dia Internacional da Língua de Sinais.' }
+      };
+
+      function renderizarCalendario() {
+        dataAtual.setDate(1);
+        const mes = dataAtual.getMonth();
+        const ano = dataAtual.getFullYear();
+        const primeiroDiaSemana = dataAtual.getDay();
+        const ultimoDiaMes = new Date(ano, mes + 1, 0).getDate();
+
+        elMesAno.textContent = `${dataAtual.toLocaleString('pt-BR', { month: 'long' })} de ${ano}`;
+        elDiasCalendario.innerHTML = '';
+
+        for (let i = 0; i < primeiroDiaSemana; i++) {
+          const vazio = document.createElement('div');
+          vazio.className = 'dia-calendario opacity-0 pointer-events-none';
+          elDiasCalendario.appendChild(vazio);
+        }
+
+        for (let i = 1; i <= ultimoDiaMes; i++) {
+          const diaDiv = document.createElement('div');
+          diaDiv.className = 'dia-calendario';
+          diaDiv.textContent = i;
+
+          const chaveData = `${String(mes + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+
+          if (datasComemorativas[chaveData]) {
+            diaDiv.classList.add('dia-especial');
+            const info = datasComemorativas[chaveData];
+            diaDiv.addEventListener('click', () => abrirModal(info.video, info.descricao));
+          }
+
+          elDiasCalendario.appendChild(diaDiv);
+        }
+      }
+
+      function abrirModal(videoSrc, descricao) {
+        modalVideo.pause();
+        modalVideo.src = `${videoSrc}?t=${new Date().getTime()}`;
+        modalVideo.load();
+        modalDescricao.textContent = descricao;
+        modal.classList.remove('invisible', 'opacity-0');
+        modalContent.classList.add('scale-100');
+        modalVideo.play().catch((erro) => console.log('Falha ao reproduzir vídeo:', erro));
+      }
+
+      function fecharModal() {
+        modal.classList.add('invisible', 'opacity-0');
+        modalContent.classList.remove('scale-100');
+        modalVideo.pause();
+        modalVideo.currentTime = 0;
+        modalVideo.removeAttribute('src');
+        modalVideo.load();
+      }
+
+      btnAnterior.addEventListener('click', () => {
+        dataAtual.setMonth(dataAtual.getMonth() - 1);
+        renderizarCalendario();
+      });
+
+      btnProximo.addEventListener('click', () => {
+        dataAtual.setMonth(dataAtual.getMonth() + 1);
+        renderizarCalendario();
+      });
+
+      btnFecharModal.addEventListener('click', fecharModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) fecharModal();
+      });
+
+      renderizarCalendario();
+    });
+  </script>
+</body>
+</html>
